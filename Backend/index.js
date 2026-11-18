@@ -1,32 +1,34 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
-dotenv.config();
-
 import dbConfig from "./db/config.js";
-import questionRoutes from "./src/api/question/routes/question.routes.js";
-import dotenv from "dotenv/config";
+import questionRoutes from "./src/api/question/routes/question.routes.js"; // Verify this matches your folder path
 
 const app = express();
+const PORT = process.env.PORT || 5000;
 
-app.use(express.json());
 app.use(cors());
+app.use(express.json());
 
-// Mount question routes under /api/questions
+// Routes
 app.use("/api/questions", questionRoutes);
 
-const port = process.env.PORT || 3777;
+app.get("/", (req, res) => {
+  res.send("Evangadi Forum API is running...");
+});
 
 async function startServer() {
   try {
-    await dbConfig.execute("SELECT 'test'");
-    console.log("Database connection established successfully.");
+    const connection = await dbConfig.getConnection();
+    console.log("MySQL Database connected successfully.");
+    connection.release();
 
-    app.listen(port, () => {
-      console.log(`Server running on port http://localhost:${port}`);
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
     });
   } catch (error) {
-    console.error("Database connection failed:", error.message);
+    console.error("Failed to connect to the database:", error.message);
+    process.exit(1);
   }
 }
 

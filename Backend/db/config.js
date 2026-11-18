@@ -10,4 +10,15 @@ const dbConfig = mysql.createPool({
   port: process.env.DB_PORT || 3306,
 });
 
+// Helper function to safely execute database queries
+export const safeExecute = async (query, params = []) => {
+  try {
+    const [results] = await dbConfig.execute(query, params);
+    return results;
+  } catch (error) {
+    console.error("Database execution error:", error.message);
+    throw error;
+  }
+};
+
 export default dbConfig;

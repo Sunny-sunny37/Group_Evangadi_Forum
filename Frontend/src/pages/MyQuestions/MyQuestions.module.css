@@ -1,170 +1,144 @@
 .container {
-  max-width: 900px;
-  margin: 40px auto;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  color: #333;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
   flex-wrap: wrap;
-  gap: 15px;
-  margin-bottom: 20px;
 }
 
-.header h2 {
-  font-size: 28px;
-  color: #2c3e50;
-  margin: 0;
+.title {
+  font-size: 1.75rem;
+  margin: 0 0 0.25rem;
+  color: #1e293b;
 }
 
 .subtitle {
-  color: #666;
-  font-size: 14px;
-  margin-top: 5px;
+  margin: 0;
+  color: #64748b;
+  font-size: 0.95rem;
 }
 
 .askBtn {
-  background-color: #007bff;
-  color: #fff;
-  padding: 10px 20px;
-  border-radius: 5px;
+  background-color: #2563eb;
+  color: #ffffff;
+  padding: 0.65rem 1.25rem;
+  border-radius: 6px;
   text-decoration: none;
-  font-weight: bold;
-  transition: background 0.2s ease;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
 }
 
 .askBtn:hover {
-  background-color: #0056b3;
+  background-color: #1d4ed8;
 }
 
-.divider {
-  border: none;
-  height: 1px;
-  background-color: #e0e0e0;
-  margin-bottom: 25px;
-}
-
-.statusBox {
-  text-align: center;
-  padding: 40px 20px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px dashed #ccc;
-  margin-top: 20px;
-}
-
-.statusBox h3 {
-  color: #444;
-  margin-bottom: 10px;
-}
-
-.statusBox p {
-  color: #666;
-  margin-bottom: 20px;
-}
-
-.errorBox {
-  background-color: #f8d7da;
-  border-color: #f5c6cb;
-  color: #721c24;
-}
-
-.questionList {
+.list {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 1rem;
 }
 
-.questionCard {
+.card {
   background: #ffffff;
-  padding: 20px;
+  border: 1px solid #e2e8f0;
   border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
-  border: 1px solid #eaeaea;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  padding: 1.25rem;
+  transition: box-shadow 0.2s ease;
 }
 
-.questionCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-}
-
-.questionInfo {
-  flex: 1;
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .questionTitle {
-  font-size: 18px;
-  font-weight: bold;
-  color: #007bff;
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #0f172a;
   text-decoration: none;
-  display: inline-block;
-  margin-bottom: 8px;
+  margin-bottom: 0.5rem;
 }
 
 .questionTitle:hover {
-  text-decoration: underline;
+  color: #2563eb;
 }
 
-.questionDesc {
-  font-size: 14px;
-  color: #555;
-  line-height: 1.5;
-  margin-bottom: 12px;
+.description {
+  color: #475569;
+  font-size: 0.95rem;
+  margin: 0 0 0.75rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .meta {
   display: flex;
-  gap: 15px;
-  font-size: 12px;
-  color: #888;
-}
-
-.answersCount {
-  font-weight: bold;
-  color: #28a745;
-}
-
-.actions {
-  display: flex;
   align-items: center;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: #64748b;
+  flex-wrap: wrap;
 }
 
-.viewBtn {
-  background-color: #e9ecef;
-  color: #333;
-  padding: 8px 14px;
+.tag {
+  background-color: #eff6ff;
+  color: #2563eb;
+  padding: 0.2rem 0.6rem;
   border-radius: 4px;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: bold;
-  transition: background 0.2s ease;
-  white-space: nowrap;
+  font-weight: 500;
 }
 
-.viewBtn:hover {
-  background-color: #ced4da;
+.emptyState,
+.errorBox {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
 }
 
-@media (max-width: 768px) {
-  .questionCard {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+.emptyState h3 {
+  margin: 0 0 0.5rem;
+  color: #1e293b;
+}
 
-  .actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
+.emptyState p {
+  color: #64748b;
+  margin: 0 0 1.25rem;
+}
 
+.errorBox {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.retryBtn {
+  margin-top: 0.75rem;
+  background-color: #dc2626;
+  color: #ffffff;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.statusMessage {
+  text-align: center;
+  color: #475569;
+  padding: 2rem;
+}
+
+@media (max-width: 600px) {
   .header {
     flex-direction: column;
     align-items: flex-start;
