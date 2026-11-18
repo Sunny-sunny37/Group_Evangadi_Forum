@@ -5,6 +5,7 @@ dotenv.config();
 
 import dbConfig from "./db/config.js";
 import questionRoutes from "./src/api/question/routes/question.routes.js";
+import dotenv from "dotenv/config";
 
 const app = express();
 

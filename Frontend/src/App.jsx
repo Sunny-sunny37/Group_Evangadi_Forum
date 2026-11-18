@@ -12,32 +12,56 @@ function App() {
     <Router>
       <div className="app">
         <Routes>
-          {/* Root path displays a simple welcome or redirects straight to your task page */}
-          <Route
-            path="/"
-            element={
-              <div style={{ textAlign: "center", marginTop: "15vh" }}>
-                <h1>Evangadi Forum - My Questions Task</h1>
-                <p>Click below to view your questions page:</p>
-                <a
-                  href="/my-questions"
-                  style={{
-                    color: "#516cf0",
-                    fontSize: "1.1rem",
-                    fontWeight: "bold",
-                  }}
-                >
-                  Go to /my-questions
-                </a>
-              </div>
-            }
-          />
+          {/* Public routes */}
+          <Route path="/" element={<Landing />} />
+          <Route path="/auth" element={<Auth />} />
 
-          {/* Your My Questions Task Route */}
-          <Route path="/my-questions" element={<MyQuestions />} />
+          {/* Protected routes with Layout */}
+          <Route element={<Layout />}>
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/questions/ask"
+              element={
+                <ProtectedRoute>
+                  <h1>Ask a Question Page</h1>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/my-questions"
+              element={
+                <ProtectedRoute>
+                  <h1>My Questions Page</h1>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/question/:id"
+              element={
+                <ProtectedRoute>
+                  <h1>Question Detail Page</h1>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/rag-documents"
+              element={
+                <ProtectedRoute>
+                  <h1>RAG Documents Page</h1>
+                </ProtectedRoute>
+              }
+            />
+          </Route>
 
-          {/* Fallback */}
-          <Route path="*" element={<Navigate to="/my-questions" />} />
+          {/* Catch-all redirect */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
     </Router>

@@ -1,113 +1,204 @@
-import db from "../../../../db/config.js";
-import crypto from "crypto";
+import { StatusCodes } from "http-status-codes";
+import {
+  getQuestionsService,
+  getSimilarQuestionsService,
+  getSingleQuestionService,
+  listQuestionsService,
+  parseListQuestionsQuery,
+  searchQuestionsSemanticService,
+} from "../service/question.service.js";
+import {
+  assessAnswerAgainstQuestionService,
+  generateQuestionDraftCoachService,
+} from "../service/geminiTextCoach.service.js";
 
-// 1. Get questions for the logged-in user
-async function getUserQuestions(req, res) {
-  const userId = req.user.user_id;
+/**
+ * ============================================================================
+ * QUESTION CONTROLLER LAYER
+ * ============================================================================
+ * Express controllers responsible for parsing incoming HTTP requests, delegating
+ * to the appropriate service functions, and returning standardized JSON responses.
+ *
+ * Implemented Tasks:
+ * - T-10: List Questions (GET /api/questions)
+ * - T-10: Get Single Question Details (GET /api/questions/:questionHash)
+ * - T-11: Find Similar Questions (GET /api/questions/:questionHash/similar)
+ * - T-11: Semantic Search Questions (GET /api/questions/search)
+ * - T-17: AI Question Draft Coach (POST /api/questions/draft-coach)
+ * - T-18: AI Answer Fit Evaluation (POST /api/questions/:questionHash/answer-fit)
+ * ============================================================================
+ */
 
+// ============================================================================
+// TASK: T-10 - List Questions Controller
+// Endpoint: GET /api/questions
+// ============================================================================
+export const listQuestionsController = async (req, res, next) => {
   try {
-    const query = `
-      SELECT 
-        q.question_id, 
-        q.question_hash, 
-        q.title, 
-        q.content, 
-        q.created_at,
-        (SELECT COUNT(*) FROM answers a WHERE a.question_id = q.question_id) AS answer_count
-      FROM questions q
-      WHERE q.user_id = ?
-      ORDER BY q.created_at DESC;
-    `;
+    const { keyword, mine, page, limit } = parseListQuestionsQuery(req.query);
 
-    const [questions] = await db.query(query, [userId]);
+    const result = await listQuestionsService({
+      keyword,
+      mine,
+      userId: req.user?.id,
+      page,
+      limit,
+    });
 
-    return res.status(200).json({
-      count: questions.length,
-      questions,
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Questions fetched successfully.",
+      data: result.data,
+      questions: result.questions,
+      meta: result.meta,
+      pagination: result.pagination,
     });
   } catch (error) {
-    console.error("Error fetching user questions:", error);
-    return res.status(500).json({
-      msg:
-        error.message ||
-        "An unexpected error occurred while fetching your questions.",
-    });
+    next(error);
   }
-}
+};
 
-// 2. Post / Create a new question
-async function postQuestion(req, res) {
+// Alias getQuestionsController as specified in task T-10 instructions
+export const getQuestionsController = listQuestionsController;
+
+// ============================================================================
+// TASK: T-10 - Get Single Question Details Controller
+// Endpoint: GET /api/questions/:questionHash
+// ============================================================================
+export const getSingleQuestionController = async (req, res, next) => {
+  try {
+    const { questionHash } = req.params;
+
+    const result = await getSingleQuestionService(questionHash);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Question fetched successfully",
+      question: result.question,
+      answers: result.answers,
+      answersMeta: result.answersMeta,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ============================================================================
+// TASK: T-11 - Find Similar Questions Controller
+// Endpoint: GET /api/questions/:questionHash/similar
+// ============================================================================
+export const getSimilarQuestionsController = async (req, res, next) => {
+  try {
+    const { questionHash } = req.params;
+    const { k, threshold } = req.query;
+
+    const result = await getSimilarQuestionsService({
+      questionHash,
+      k,
+      threshold,
+    });
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Similar questions fetched successfully",
+      data: result.data,
+      meta: result.meta,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ============================================================================
+// TASK: T-17 - AI Question Draft Coach Controller
+// Endpoint: POST /api/questions/draft-coach
+// ============================================================================
+export const generateQuestionDraftCoachController = async (req, res, next) => {
   try {
     const { title, content } = req.body;
 
-    // Check how user_id is structured in your authMiddleware (e.g. req.user.user_id or req.user.userid)
-    const userId = req.user.user_id || req.user.userid;
+    const data = await generateQuestionDraftCoachService({
+      title,
+      content,
+    });
 
-    if (!title || !content) {
-      return res
-        .status(400)
-        .json({ msg: "Please provide both a title and content." });
-    }
-
-    if (title.length < 5) {
-      return res
-        .status(400)
-        .json({ msg: "Title must be at least 5 characters long." });
-    }
-
-    if (content.length < 10) {
-      return res
-        .status(400)
-        .json({ msg: "Content must be at least 10 characters long." });
-    }
-
-    const questionHash = crypto.randomBytes(8).toString("hex");
-
-    const query = `
-      INSERT INTO questions (question_hash, user_id, title, content) 
-      VALUES (?, ?, ?, ?)
-    `;
-
-    await db.query(query, [questionHash, userId, title, content]);
-
-    return res.status(201).json({
-      msg: "Question created successfully!",
-      question_hash: questionHash,
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Draft suggestions generated",
+      data,
     });
   } catch (error) {
-    console.error("FULL ERROR DETAILS DURING POST:", error); // This will show the exact reason in your terminal
-    return res.status(500).json({
-      msg:
-        error.message ||
-        "An unexpected error occurred while creating the question.",
-    });
+    next(error);
   }
-}
+};
 
-// 3. Delete a question
-async function deleteUserQuestion(req, res) {
-  const { question_hash } = req.params;
-  const userId = req.user.user_id || req.user.userid;
+// ============================================================================
+// TASK: T-11 - Semantic Search Questions Controller
+// Endpoint: GET /api/questions/search
+// ============================================================================
+const SEARCH_DEFAULT_K = 5;
 
+export const searchQuestionsSemanticController = async (req, res, next) => {
   try {
-    const [result] = await db.query(
-      "DELETE FROM questions WHERE question_hash = ? AND user_id = ?",
-      [question_hash, userId]
+    const queryText = req.query.query.trim();
+    const k =
+      req.query.k !== undefined ? Number(req.query.k) : SEARCH_DEFAULT_K;
+    const threshold =
+      req.query.threshold !== undefined
+        ? Number(req.query.threshold)
+        : Number(process.env.RECOMMEND_THRESHOLD) || 0.75;
+
+    const results = await searchQuestionsSemanticService(
+      queryText,
+      k,
+      threshold
     );
 
-    if (result.affectedRows === 0) {
-      return res
-        .status(404)
-        .json({ msg: "Question not found or unauthorized." });
-    }
-
-    return res.status(200).json({ msg: "Question deleted successfully." });
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Semantic search completed successfully",
+      data: results,
+      meta: {
+        total: results.length,
+        k,
+        threshold,
+        query: queryText,
+        questionHash: null,
+      },
+    });
   } catch (error) {
-    console.error("Error deleting question:", error);
-    return res
-      .status(500)
-      .json({ msg: error.message || "Server error while deleting question." });
+    next(error);
   }
-}
+};
+// ============================================================================
+// TASK: T-18 - AI Answer Fit Evaluation Controller
+// Endpoint: POST /api/questions/:questionHash/answer-fit
+//
+// Workflow Steps:
+// 1. Extract target questionHash from request path parameters.
+// 2. Extract answerText (or answerContent) from request body.
+// 3. Delegate evaluation to assessAnswerAgainstQuestionService.
+// 4. Return HTTP 200 OK with success flag and evaluated fit data ({ level, note }).
+// ============================================================================
+export const assessAnswerAgainstQuestionController = async (req, res, next) => {
+  try {
+    const { questionHash } = req.params;
+    const answerText = req.body.answerText || req.body.answerContent;
 
-export { getUserQuestions, postQuestion, deleteUserQuestion };
+    const data = await assessAnswerAgainstQuestionService({
+      questionHash,
+      answerText,
+    });
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Answer fit assessed",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Alias for convenience
+export const assessAnswerFitController = assessAnswerAgainstQuestionController;
