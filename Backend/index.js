@@ -1,49 +1,32 @@
-import express from 'express';
-import { db } from './db/config.js';
-import { mainRouter } from './src/api/routes.js';
-import { errorHandler } from './src/middleware/error-handler.js';
-import cors from 'cors';
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+dotenv.config();
+
+import dbConfig from "./db/config.js";
+import questionRoutes from "./src/api/question/routes/question.routes.js";
 
 const app = express();
+
+app.use(express.json());
+app.use(cors());
+
+// Mount question routes under /api/questions
+app.use("/api/questions", questionRoutes);
+
 const port = process.env.PORT || 3777;
 
-// Middleware
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-// Health check
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date() });
-});
-
-app.use('/api', mainRouter);
-
-app.use(errorHandler);
-
-// Start server
-const startServer = async () => {
+async function startServer() {
   try {
-    // Test database connection
-    const connection = await db.getConnection();
+    await dbConfig.execute("SELECT 'test'");
+    console.log("Database connection established successfully.");
 
-    console.log('Database connection established successfully.');
-    connection.release();
-
-    app.listen(port, err => {
-      if (err) {
-        console.error('Failed to start the server:', err.message);
-        process.exit(1);
-      }
+    app.listen(port, () => {
       console.log(`Server running on port http://localhost:${port}`);
     });
   } catch (error) {
-    console.error(
-      'Failed to connect to the database. Server not started.',
-      error.message,
-    );
-    process.exit(1);
+    console.error("Database connection failed:", error.message);
   }
-};
+}
 
 startServer();
