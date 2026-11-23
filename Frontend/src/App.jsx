@@ -1,8 +1,3 @@
-/**
- * Route map: public pages live outside `Layout`; forum tools use `Layout` + `ProtectedRoute`.
- * Add new `<Route>` entries here, then wire navigation in `Sidebar.jsx` and
- * `Layout.jsx` (`getTitle` / `getSubtitle`) so the shell stays in sync.
- */
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -14,6 +9,7 @@ import Landing from "./pages/Landing/Landing";
 import PostQuestion from "./pages/PostQuestion/PostQuestion.jsx";
 import QuestionDetail from "./pages/QuestionDetail/QuestionDetail";
 import MyQuestions from "./pages/MyQuestions/MyQuestions";
+import RagDocuments from "./pages/RagDocuments/RagDocuments";
 
 function App() {
   return (
@@ -69,11 +65,12 @@ function App() {
               }
             />
 
+            {/* TASK: T-22 - Upload & Process RAG Document */}
             <Route
               path="/rag-documents"
               element={
                 <ProtectedRoute>
-                  <h1>RAG Documents Page</h1>
+                  <RagDocuments />
                 </ProtectedRoute>
               }
             />
